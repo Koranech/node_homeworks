@@ -59,7 +59,7 @@ app.post('/users', (req, res) => {
                const id = users[users.length-1].id+1;
                const newUser = {id, name, age, status};
                users.push(newUser);
-               return res.status(200).send(newUser);
+               return res.status(201).send(newUser);
        }catch (e){
                res.status(400).send(e.message);
        }
