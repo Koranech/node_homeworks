@@ -8,11 +8,26 @@ class UserService {
   }
 
   public async create(dto: Partial<IUser>): Promise<IUser> {
-    if (!dto.name || typeof dto.name !== "string" || dto.name.length < 3) {
-      throw new ApiError(
-        "Ім'я повинно бути стрінгове, більше 3 символів і обов'язкове",
-        400,
-      );
+    if (
+      !dto.name ||
+      typeof dto.name !== "string" ||
+      dto.name.trim().length < 3
+    ) {
+      throw new ApiError("name обов'язковий і мінімум 3 символи", 400);
+    }
+    if (
+      !dto.email ||
+      typeof dto.email !== "string" ||
+      !dto.email.includes("@")
+    ) {
+      throw new ApiError("email обов'язковий і має бути валідним", 400);
+    }
+    if (
+      !dto.password ||
+      typeof dto.password !== "string" ||
+      dto.password.length < 6
+    ) {
+      throw new ApiError("password обов'язковий і мінімум 6 символів", 400);
     }
     if (
       dto.age === undefined ||
@@ -20,18 +35,18 @@ class UserService {
       typeof dto.age !== "number" ||
       dto.age < 0
     ) {
-      throw new ApiError(
-        "Вік повинен бути числовим, не менше 0 і обов'язковим",
-        400,
-      );
+      throw new ApiError("age обов'язковий і >= 0", 400);
     }
-    if (typeof dto.status !== "boolean") {
-      throw new ApiError("Статус повинен бути boolean і обов'язковим", 400);
+    if (
+      dto.phone !== undefined &&
+      (typeof dto.phone !== "string" || dto.phone.trim().length < 5)
+    ) {
+      throw new ApiError("phone має бути рядком мінімум 5 символів", 400);
     }
     return await userRepository.create(dto);
   }
 
-  public async getById(userId: number): Promise<IUser> {
+  public async getById(userId: string): Promise<IUser> {
     const user = await userRepository.getById(userId);
     if (!user) {
       throw new ApiError("Такого юзера не існує", 404);
@@ -39,19 +54,53 @@ class UserService {
     return user;
   }
 
-  public async update(userId: number, dto: Partial<IUser>): Promise<IUser> {
-    const user = await userRepository.update(userId, dto);
-    if (!user) {
+  public async updateById(userId: string, dto: IUser): Promise<IUser> {
+    if (
+      !dto.name ||
+      typeof dto.name !== "string" ||
+      dto.name.trim().length < 3
+    ) {
+      throw new ApiError("name обов'язковий і мінімум 3 символи", 400);
+    }
+    if (
+      dto.age === undefined ||
+      dto.age === null ||
+      typeof dto.age !== "number" ||
+      dto.age < 0
+    ) {
+      throw new ApiError("age обов'язковий і >= 0", 400);
+    }
+    if (
+      dto.email !== undefined &&
+      (typeof dto.email !== "string" || !dto.email.includes("@"))
+    ) {
+      throw new ApiError("email має бути валідним", 400);
+    }
+    if (
+      dto.password !== undefined &&
+      (typeof dto.password !== "string" || dto.password.length < 6)
+    ) {
+      throw new ApiError("password мінімум 6 символів", 400);
+    }
+    if (
+      dto.phone !== undefined &&
+      (typeof dto.phone !== "string" || dto.phone.trim().length < 5)
+    ) {
+      throw new ApiError("phone має бути рядком мінімум 5 символів", 400);
+    }
+    const updatedUser = await userRepository.updateById(userId, dto);
+    if (!updatedUser) {
       throw new ApiError("Такого юзера не існує", 404);
     }
-    return user;
+    return updatedUser;
   }
 
-  public async delete(userId: number): Promise<void> {
-    const isDeleted = await userRepository.delete(userId);
-    if (!isDeleted) {
+  public async deleteById(userId: string, dto: IUser): Promise<IUser> {
+    const deletedUser = await userRepository.deleteById(userId);
+    if (!deletedUser) {
       throw new ApiError("Такого юзера не існує", 404);
     }
+    return dto;
   }
 }
 
